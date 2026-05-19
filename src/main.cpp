@@ -10,14 +10,13 @@ struct Task {
     int executionTime;
     string name;
     int deadline;
+    double predictedExecutionTime;
+    double score;
 };
 
 struct Compare {
     bool operator()(const Task& a, const Task& b) {
-        if(a.priority == b.priority) {
-            return a.deadline > b.deadline; // Earlier deadline has higher priority
-        }
-        return a.priority < b.priority; // Higher priority value has higher priority
+     return a.score<b.score;
     }
 };
 
@@ -26,8 +25,13 @@ class Scheduler{
     private :
         priority_queue<Task,vector<Task>,Compare>pq;
     public :
+    double calculateScore(const Task& task){
+       return 10.0 * task.priority - task.deadline - task.predictedExecutionTime;
+    }
     void addTask(Task task){
-        pq.push(task);
+       
+        task.score = calculateScore(task);
+         pq.push(task);
     }
     void run(){
         ofstream file("execution_logs.csv");
@@ -36,8 +40,12 @@ class Scheduler{
             Task currentTask = pq.top();
             pq.pop();
             auto start = clock();
-            cout << "Running Task ID: " << currentTask.id << " | Priority: " << currentTask.priority 
-         <<" |deadline "<<currentTask.deadline<< endl;
+            cout << "Running Task ID: " << currentTask.id <<
+             " | Priority: " << currentTask.priority <<
+            " |deadline "<<currentTask.deadline
+            << "| predicted time :"<<currentTask.predictedExecutionTime
+             << " Score: " << currentTask.score << endl;
+            
              Sleep(currentTask.executionTime * 1000);
 
              auto end = clock();
@@ -59,10 +67,10 @@ class Scheduler{
 int main() {
     Scheduler s;
 
-    s.addTask({1, 10, 5,"load file",20});
-    s.addTask({2, 5, 3,"send email",15});
-    s.addTask({3, 20, 2,"render video",10});
-    s.addTask({4,10,3,"check",5});
+    s.addTask({1, 10, 5,"load file",20,5.0});
+    s.addTask({2, 5, 3,"send email",15,3.0});
+    s.addTask({3, 20, 2,"render video",10,2.0});
+    s.addTask({4,10,3,"check",5,3.0});
 
     s.run();
 }
