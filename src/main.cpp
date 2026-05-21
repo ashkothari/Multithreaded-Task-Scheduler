@@ -20,18 +20,37 @@ struct Compare {
     }
 };
 
-
+enum SchedulingPolicy{
+    PRIORITY,
+    EDF,
+    SCORE
+};
 class Scheduler{
+   
     private :
         priority_queue<Task,vector<Task>,Compare>pq;
+         SchedulingPolicy policy;
+  
     public :
+      Scheduler(SchedulingPolicy p){
+        policy =p;
+    }
     double calculateScore(const Task& task){
        return 10.0 * task.priority - task.deadline - task.predictedExecutionTime;
     }
     void addTask(Task task){
        
-        task.score = calculateScore(task);
-         pq.push(task);
+        if (policy ==PRIORITY){
+            task.score=task.priority;
+        }
+        else if (policy==EDF){
+            task.score=-task.deadline;
+        }
+        else if(policy ==SCORE){
+            task.score=calculateScore(task);
+
+        }
+        pq.push(task);
     }
     void run(){
         ofstream file("execution_logs.csv");
@@ -65,7 +84,7 @@ class Scheduler{
 };
 
 int main() {
-    Scheduler s;
+    Scheduler s(EDF);
 
     s.addTask({1, 10, 5,"load file",20,5.0});
     s.addTask({2, 5, 3,"send email",15,3.0});
