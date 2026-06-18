@@ -1,6 +1,9 @@
 #include <bits/stdc++.h>
 #include <windows.h>
 #include <fstream>
+#include<thread>
+#include <mutex>
+#include <condition_variable>
 using namespace std;
 
 
@@ -12,6 +15,9 @@ struct Task {
     int deadline;
     double predictedExecutionTime;
     double score;
+    chrono::steady_clock::time_point arrivalTime;
+chrono::steady_clock::time_point startTime;
+chrono::steady_clock::time_point endTime;
 };
 
 struct Compare {
@@ -30,16 +36,78 @@ class Scheduler{
     private :
         priority_queue<Task,vector<Task>,Compare>pq;
          SchedulingPolicy policy;
+         vector<thread>workers;
+         int numthreads;
+         mutex mtx;
+         condition_variable cv;
+         bool stop = false;
   
     public :
-      Scheduler(SchedulingPolicy p){
+      Scheduler(SchedulingPolicy p,int threads){
         policy =p;
+        numthreads=threads;
     }
     double calculateScore(const Task& task){
        return 10.0 * task.priority - task.deadline - task.predictedExecutionTime;
     }
+
+ void workerThread(int workerId){
+
+    while(true){
+
+        unique_lock<mutex> lock(mtx); //thread acquire mutex
+        //one acces at any time other htread need to wait
+
+      while(pq.empty() && !stop){
+            cv.wait(lock); //wait until there is a task or stop signal
+        }
+        if(stop && pq.empty()){
+            return; //exit thread if stop signal and no tasks
+        }
+        Task currentTask = pq.top();
+        pq.pop();
+
+        lock.unlock();
+        //applied before sleep as this will block all thread they will go to sleep
+
+   
+currentTask.startTime = chrono::steady_clock::now();
+//the time when the task starts execution
+
+     cout << "Worker "
+             << workerId
+             << " running "
+             << currentTask.name
+             << endl;
+        Sleep(currentTask.executionTime * 1000);
+currentTask.endTime = chrono::steady_clock::now();
+auto waitTime = chrono::duration_cast<chrono::seconds>(
+    currentTask.startTime - currentTask.arrivalTime
+).count();
+
+auto executionDuration = chrono::duration_cast<chrono::seconds>(
+    currentTask.endTime - currentTask.startTime
+).count();
+
+auto turnaroundTime = chrono::duration_cast<chrono::seconds>(
+    currentTask.endTime - currentTask.arrivalTime
+).count();
+        cout << "Worker "
+             << workerId
+             << " finished "
+             << currentTask.name
+             << endl;
+    
+             //shared resources must be protected
+              cout << "Wait Time: " << waitTime << " sec" << endl;
+cout << "Execution Time: " << executionDuration << " sec" << endl;
+cout << "Turnaround Time: " << turnaroundTime << " sec" << endl;
+    }
+   
+}
+
     void addTask(Task task){
-       
+     
         if (policy ==PRIORITY){
             task.score=task.priority;
         }
@@ -50,47 +118,60 @@ class Scheduler{
             task.score=calculateScore(task);
 
         }
+        {      
+            lock_guard<mutex>lock (mtx);
+                 if(stop){
+            cout<<"cant do system is shutting down"<<endl;
+            return;
+        }
+
+       task.arrivalTime = chrono::steady_clock::now();
         pq.push(task);
     }
-    void run(){
-        ofstream file("execution_logs.csv");
-        file<<"TaskID,Name,Priority,Deadline,EstimatedTime,ActualTime\n";
-        while(!pq.empty()){
-            Task currentTask = pq.top();
-            pq.pop();
-            auto start = clock();
-            cout << "Running Task ID: " << currentTask.id <<
-             " | Priority: " << currentTask.priority <<
-            " |deadline "<<currentTask.deadline
-            << "| predicted time :"<<currentTask.predictedExecutionTime
-             << " Score: " << currentTask.score << endl;
-            
-             Sleep(currentTask.executionTime * 1000);
-
-             auto end = clock();
-
-             double actual_time = double(end-start)/CLOCKS_PER_SEC;
-   cout << "Finished Task " << currentTask.name << "|Actual exec time "<<actual_time<< endl<<endl;
-          file << currentTask.id << ","
-     << currentTask.name << ","
-     << currentTask.priority << ","
-     << currentTask.deadline << ","
-     << currentTask.executionTime << ","
-     << actual_time << "\n";
-}
-        file.close();
+        cv.notify_one(); //notify one waiting thread that a new task is available
     }
+    void startWorkers()
+{
+    for (int i = 0; i < numthreads; i++) {
+        workers.push_back(
+            thread(&Scheduler::workerThread, this, i)
+        );
+    }
+}
+  
+    void joinAll()
+{
+    for(auto& t : workers)
+    {
+        t.join();
+    }
+}
+void shutdown(){
+    {lock_guard<mutex>lock(mtx);//lock the mutex to safely update the stop flag
+    stop=true;}//"Because stop is shared state accessed by multiple threads. Without synchronization, a worker may read it while another thread writes it, causing a data race."
+    cv.notify_all();//notify all waiting threads to wake up and check the stop flag
+}
+void run()
+{
+    startWorkers();
+    joinAll();
+}
        
 };
 
-int main() {
-    Scheduler s(EDF);
 
+int main()
+{
+    Scheduler s(EDF,2);
+
+    s.startWorkers();
+    Sleep(3000);
     s.addTask({1, 10, 5,"load file",20,5.0});
     s.addTask({2, 5, 3,"send email",15,3.0});
     s.addTask({3, 20, 2,"render video",10,2.0});
     s.addTask({4,10,3,"check",5,3.0});
 
-    s.run();
-}
-    
+    s.shutdown();
+
+    s.joinAll();
+}  
