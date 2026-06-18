@@ -46,6 +46,20 @@ class Scheduler{
       Scheduler(SchedulingPolicy p,int threads){
         policy =p;
         numthreads=threads;
+        ofstream file("execution_logs.csv");
+
+    file << "TaskID,"
+         << "TaskName,"
+         << "WorkerID,"
+         << "Priority,"
+         << "Deadline,"
+         << "PredictedExecutionTime,"
+         << "ActualExecutionTime,"
+         << "WaitTime,"
+         << "TurnaroundTime"
+         << endl;
+
+    file.close();
     }
     double calculateScore(const Task& task){
        return 10.0 * task.priority - task.deadline - task.predictedExecutionTime;
@@ -92,16 +106,28 @@ auto executionDuration = chrono::duration_cast<chrono::seconds>(
 auto turnaroundTime = chrono::duration_cast<chrono::seconds>(
     currentTask.endTime - currentTask.arrivalTime
 ).count();
-        cout << "Worker "
-             << workerId
-             << " finished "
-             << currentTask.name
-             << endl;
-    
-             //shared resources must be protected
-              cout << "Wait Time: " << waitTime << " sec" << endl;
-cout << "Execution Time: " << executionDuration << " sec" << endl;
-cout << "Turnaround Time: " << turnaroundTime << " sec" << endl;
+{
+        lock_guard<mutex> lock(mtx); //lock the mutex to safely write to the file
+        ofstream file("execution_logs.csv", ios::app);
+
+file << currentTask.id << ","
+     << currentTask.name << ","
+     << workerId << ","
+     << currentTask.priority << ","
+     << currentTask.deadline << ","
+     << currentTask.predictedExecutionTime << ","
+     << executionDuration << ","
+     << waitTime << ","
+     << turnaroundTime << endl;
+
+file.close();
+    }
+cout << "Worker "
+     << workerId
+     << " finished "
+     << currentTask.name
+     << endl;
+
     }
    
 }
