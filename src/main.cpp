@@ -41,13 +41,20 @@ class Scheduler{
          mutex mtx;
          condition_variable cv;
          bool stop = false;
+         unordered_map<string, pair<double,int>> history;
   
     public :
       Scheduler(SchedulingPolicy p,int threads){
         policy =p;
         numthreads=threads;
-        ofstream file("execution_logs.csv");
+        
+  ifstream check("../execution_logs.csv");
 
+    if(!check.good())
+    {
+          check.close();
+
+        ofstream file("../execution_logs.csv");
     file << "TaskID,"
          << "TaskName,"
          << "WorkerID,"
@@ -61,10 +68,60 @@ class Scheduler{
 
     file.close();
     }
+    else
+{
+    check.close();
+}
+    loadHistory();
+}
     double calculateScore(const Task& task){
        return 10.0 * task.priority - task.deadline - task.predictedExecutionTime;
     }
+   void loadHistory()
+{
+    ifstream file("../execution_logs.csv");
 
+    if(!file.is_open())
+    {
+        return;
+    }
+
+    string line;
+
+    // Skip header
+    getline(file, line);
+
+    while(getline(file, line))
+    {
+        stringstream ss(line);
+
+string id;
+string taskName;
+string workerId;
+string priority;
+string deadline;
+string predicted;
+string actual;
+string wait;
+string turnaround;
+
+getline(ss, id, ',');
+getline(ss, taskName, ',');
+getline(ss, workerId, ',');
+getline(ss, priority, ',');
+getline(ss, deadline, ',');
+getline(ss, predicted, ',');
+getline(ss, actual, ',');
+getline(ss, wait, ',');
+getline(ss, turnaround, ',');
+double actualTime = stod(actual);
+
+history[taskName].first += actualTime;
+history[taskName].second++;
+    }
+
+    file.close();
+}
  void workerThread(int workerId){
 
     while(true){
@@ -108,7 +165,7 @@ auto turnaroundTime = chrono::duration_cast<chrono::seconds>(
 ).count();
 {
         lock_guard<mutex> lock(mtx); //lock the mutex to safely write to the file
-        ofstream file("execution_logs.csv", ios::app);
+        ofstream file("../execution_logs.csv", ios::app);
 
 file << currentTask.id << ","
      << currentTask.name << ","
@@ -120,6 +177,9 @@ file << currentTask.id << ","
      << waitTime << ","
      << turnaroundTime << endl;
 
+
+    history[currentTask.name].first += executionDuration;
+history[currentTask.name].second++;
 file.close();
     }
 cout << "Worker "
@@ -133,7 +193,24 @@ cout << "Worker "
 }
 
     void addTask(Task task){
-     
+        if(history.find(task.name) != history.end())
+{
+    task.predictedExecutionTime =
+        history[task.name].first / history[task.name].second;
+        cout << "Predicted time for "
+     << task.name
+     << " = "
+     << task.predictedExecutionTime
+     << " sec" << endl;
+}
+else
+{
+    task.predictedExecutionTime = task.executionTime;
+    cout << "No history found for "
+     << task.name
+     << ". Using execution time as prediction." << endl;
+}
+
         if (policy ==PRIORITY){
             task.score=task.priority;
         }
@@ -192,7 +269,7 @@ int main()
 
     s.startWorkers();
     Sleep(3000);
-    s.addTask({1, 10, 5,"load file",20,5.0});
+    s.addTask({1, 10, 12,"load file",20,5.0});
     s.addTask({2, 5, 3,"send email",15,3.0});
     s.addTask({3, 20, 2,"render video",10,2.0});
     s.addTask({4,10,3,"check",5,3.0});
