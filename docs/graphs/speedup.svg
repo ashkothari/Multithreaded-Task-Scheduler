@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430">
+<rect width="100%" height="100%" fill="#f7f9fc"/>
+<text x="90" y="38" font-family="Segoe UI,Arial" font-size="24" font-weight="700" fill="#172b4d">File scan speedup</text>
+<text x="90" y="58" font-family="Segoe UI,Arial" font-size="13" fill="#52647b">Sequential median / parallel median; medium dataset</text>
+<line x1="90" y1="340" x2="910" y2="340" stroke="#9aabc0"/>
+<rect x="121.333333333333" y="294.983268781564" width="74" height="45.0167312184362" rx="5" fill="#2878b5"/>
+<text x="158.333333333333" y="286.983268781564" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#20334d">1</text>
+<text x="158.333333333333" y="364" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#33465f">Sequential</text>
+<rect x="258" y="293.450899250888" width="74" height="46.5491007491118" rx="5" fill="#2878b5"/>
+<text x="295" y="285.450899250888" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#20334d">1.03</text>
+<text x="295" y="364" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#33465f">1 workers</text>
+<rect x="394.666666666667" y="259.371883216596" width="74" height="80.6281167834045" rx="5" fill="#2878b5"/>
+<text x="431.666666666667" y="251.371883216596" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#20334d">1.79</text>
+<text x="431.666666666667" y="364" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#33465f">2 workers</text>
+<rect x="531.333333333333" y="172.183478192728" width="74" height="167.816521807272" rx="5" fill="#2878b5"/>
+<text x="568.333333333333" y="164.183478192728" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#20334d">3.73</text>
+<text x="568.333333333333" y="364" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#33465f">4 workers</text>
+<rect x="668" y="70" width="74" height="270" rx="5" fill="#2878b5"/>
+<text x="705" y="62" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#20334d">6</text>
+<text x="705" y="364" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#33465f">8 workers</text>
+<rect x="804.666666666667" y="74.6461768290548" width="74" height="265.353823170945" rx="5" fill="#2878b5"/>
+<text x="841.666666666667" y="66.6461768290548" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#20334d">5.89</text>
+<text x="841.666666666667" y="364" text-anchor="middle" font-family="Segoe UI,Arial" font-size="12" fill="#33465f">16 workers</text>
+</svg>
