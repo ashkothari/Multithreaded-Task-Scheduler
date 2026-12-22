@@ -1,0 +1,7 @@
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+
+namespace fs=std::filesystem;
+int main(int argc,char**argv){if(argc!=3){std::cerr<<"usage: dataset_generator small|medium OUTPUT_DIR\n";return 2;}const std::string scale=argv[1];const std::size_t count=scale=="small"?100:scale=="medium"?1000:0;if(!count){std::cerr<<"scale must be small or medium\n";return 2;}const fs::path root=argv[2];std::error_code ec;fs::create_directories(root/"nested",ec);if(ec){std::cerr<<ec.message()<<'\n';return 1;}const std::size_t bytes=100*1024;std::string base="synthetic words machine learning benchmark file\n";while(base.size()<bytes)base+="repeatable content for filesystem cache measurement\n";base.resize(bytes);for(std::size_t i=0;i<count;++i){fs::path p=root/(i%5==0?"nested":"");p/=("data "+std::to_string(i)+((i%10==0)?".bin":".txt"));std::ofstream f(p,std::ios::binary);if(!f){std::cerr<<"cannot create "<<p<<'\n';return 1;}if(i%25!=0){if(i>0&&i%4==0){std::ifstream prior(root/((i/4)%5==0?"nested":"")/("data "+std::to_string((i/4)%i)+(((i/4)%i)%10==0?".bin":".txt")),std::ios::binary);if(prior){f<<prior.rdbuf();continue;}}if(i%10==0){std::string binary=base;for(std::size_t j=0;j<binary.size();j+=97)binary[j]='\0';f.write(binary.data(),static_cast<std::streamsize>(binary.size()));}else f.write(base.data(),static_cast<std::streamsize>(base.size()));}}std::cout<<"generated "<<count<<" files, target payload about "<<static_cast<double>(count*bytes)/1048576.0<<" MiB at "<<root<<'\n';}

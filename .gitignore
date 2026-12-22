@@ -1,2 +1,54 @@
+# Compiled files and build trees
 *.exe
+*.dll
+*.a
+*.lib
+*.pdb
+*.so
+*.dylib
+*.obj
+*.o
+*.out
+build/
+build-*/
+cmake-build-*/
+
+# Local Python environment and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.cache/
+.pytest_cache/
+learning/
+
+# Generated workload data and local reports
+workload_data/
+benchmark_data_small/
+benchmark_data_medium/
+sample_data_generated/
 execution_logs.csv
+scheduler_history.csv
+file_report.html
+sample_report.html
+results/file_demo_report.html
+benchmark_results.csv
+scheduler_policy_benchmark.csv
+cmakelist.txt
+
+# Local editor and environment files
+.env
+.env.*
+.vscode/
+.idea/
+.codex/
+.aws/
+*.user
+*.suo
+*.tmp
+*.log
+Thumbs.db
+.DS_Store
+
+# Superseded sleep-based scheduler graph from the earlier prototype
+docs/graphs/scheduling-policy.svg
